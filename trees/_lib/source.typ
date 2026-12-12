@@ -58,3 +58,5 @@
 }
 
 #let agda-def(path, ..names) = listing(names.pos().map(n => agda-block(file-lines(path), "^(data )?" + n.replace("+", "\\+") + "( |$)").join("\n")).intersperse(""), "haskell")
+
+#let lean-block(path, ..patterns) = listing(patterns.pos().map(p => agda-block(file-lines(path), "^" + p).join("\n")).intersperse(""), "lean")

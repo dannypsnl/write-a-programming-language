@@ -39,6 +39,7 @@
             (slug: "01-type-system/05-dt/02-termination", title: "Termination Check", body: include "01-type-system/05-dt/02-termination.typ"),
             (slug: "01-type-system/05-dt/03-equality", title: "Intensional and Extensional Equality", body: include "01-type-system/05-dt/03-equality.typ"),
             (slug: "01-type-system/05-dt/04-universe", title: "Universe", body: include "01-type-system/05-dt/04-universe.typ"),
+            (slug: "01-type-system/05-dt/05-prop", title: "Impredicative Prop", body: include "01-type-system/05-dt/05-prop.typ"),
           ),
         ),
         (slug: "01-type-system/06-curry-howard", title: "Curry-Howard Correspondence", body: include "01-type-system/06-curry-howard.typ"),
