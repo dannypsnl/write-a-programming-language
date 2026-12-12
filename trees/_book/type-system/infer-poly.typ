@@ -1,5 +1,3 @@
-== Inference with polymorphic type
-
 You already learn type inference concept, but if you keep going, you will find the code in chapter 2 cannot handle many important case. With polymorphism, our type getting more horrible now. Can we avoid most type mark and still get benefit from the type system? The answer is no for **polymorphic lambda calculus(also known as system F)**, for example, the following code cannot have fixed result
 
 ```haskell

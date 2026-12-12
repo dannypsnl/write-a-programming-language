@@ -1,5 +1,3 @@
-== Appendix A: Parser
-
 I have to say I have no idea why most compiler books spent time on Parser, of course this is really complex topic,
 but practical language usually didn't need the complex techiology. But at here I still would list the common tools
 would be there for developing a Parser.
@@ -43,7 +41,7 @@ these issues.
 
 === Simple parser and why we have next section
 
-In this section we would use Perl6 to build a parser. Parser can be generated? Sure, but I do not recommend it in production. But for simple stuff it was fine.
+In this section we would use Perl6 to build a parser. Can a parser be generated? Sure, though I do not recommend it in production, but for simple stuff that was fine.
 
 Here we were going to talk about natural number arithmetic syntax which supprts plus: `+`, times(multiple): `*`, minus: `-` and divide: `/`.
 

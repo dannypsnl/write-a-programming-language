@@ -1,0 +1,5 @@
+#import "/_lib/page.typ": *
+
+#show: kodama
+
+#page("lc-cube")

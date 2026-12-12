@@ -1,0 +1,45 @@
+[kodama]
+trees = "trees"
+assets = "assets"
+base-url = "/write-a-programming-language/"
+theme-lock = false
+themes = []
+
+[toc]
+placement = "left"
+sticky = true
+mobile-sticky = true
+max-width = "max-content"
+
+[text]
+edit = "[edit]"
+toc = "Table of Contents"
+references = "References"
+backlinks = "Backlinks"
+
+[build]
+typst-root = "trees"
+short-slug = false
+pretty-urls = false
+footer-mode = "link"
+footer-sort-by = "slug"
+inline-css = false
+inline-script = false
+allow-unsafe-html = false
+pre-render-math = false
+asref = false
+output = "./publish"
+elaborate-cjk-text = true
+
+[serve]
+edit = "vscode://file/"
+output = "./.cache/publish"
+command = []
+
+[publish]
+rss = false
+
+[suffix]
+markdown = "md"
+typst = "typst"
+typst-lib = "typ"

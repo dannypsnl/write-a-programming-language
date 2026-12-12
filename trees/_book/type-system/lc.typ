@@ -1,5 +1,3 @@
-== Foundation: Lambda Calculus
-
 *lambda calculus* created by three rules
 
 - variable $x$

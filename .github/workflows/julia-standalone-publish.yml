@@ -21,10 +21,12 @@ jobs:
       - name: Build PDF
         run: typst compile main.typ main.pdf
 
-      - name: Build HTML
+      - name: Build site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p _site
-          typst compile --features html --format html main.typ _site/index.html
+          gh release download v1.4.0 -R kokic/kodama -p 'kodama-v1.4.0-x86_64-unknown-linux-gnu.tar.gz' -O - | sudo tar xz -C /usr/local/bin kodama
+          kodama build
 
       - name: Upload PDF file
         uses: actions/upload-artifact@v7
@@ -37,7 +39,7 @@ jobs:
         if: github.ref == 'refs/heads/develop'
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./_site
+          publish_dir: ./publish
 
       - name: Get current date
         run: echo "DATE=$(date +%Y-%m-%d-%H:%M)" >> $GITHUB_ENV

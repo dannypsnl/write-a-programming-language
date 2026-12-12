@@ -1,5 +1,3 @@
-== Lambda Cube
-
 Lambda Cube, as its name, was a cube. The vertex of cube was type system, each edge shows a change to type system as a direction, and take a type system as source to produce another type system as target.
 
 Its starts from **STLC**, we have three directions can pick.
