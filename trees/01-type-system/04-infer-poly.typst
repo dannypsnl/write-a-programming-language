@@ -2,4 +2,4 @@
 
 #show: kodama
 
-#page("dt")
+#page("01-type-system/04-infer-poly")

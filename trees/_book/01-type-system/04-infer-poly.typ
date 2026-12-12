@@ -1,4 +1,4 @@
-You already learn type inference concept, but if you keep going, you will find the code in chapter 2 cannot handle many important case. With polymorphism, our type getting more horrible now. Can we avoid most type mark and still get benefit from the type system? The answer is no for **polymorphic lambda calculus(also known as system F)**, for example, the following code cannot have fixed result
+You already learn type inference concept, but if you keep going, you will find the code in chapter 2 cannot handle many important case. With polymorphism, our type getting more horrible now. Can we avoid most type mark and still get benefit from the type system? The answer is no for *polymorphic lambda calculus(also known as system F)*, for example, the following code cannot have fixed result
 
 ```haskell
 \f -> f 1
@@ -6,17 +6,17 @@ You already learn type inference concept, but if you keep going, you will find t
 
 Let's see how it goes to 
 
-we know `1` has type `Integer`, but what's the result type of `f`? It can be `f : Integer -> ?`, but if we cannot ensure `?` is what, we are not able to unify `?` with any type. Thus, the inference on **system F** is not decidable. However, the following code is type checked
+we know `1` has type `Integer`, but what's the result type of `f`? It can be `f : Integer -> ?`, but if we cannot ensure `?` is what, we are not able to unify `?` with any type. Thus, the inference on *system F* is not decidable. However, the following code is type checked
 
 ```haskell
 (\f -> f 1) (\x -> x)
 ```
 
-We get `f : a -> a` from `\x -> x`, then `a = Integer` when apply `f` with `1`, hence `(\f -> f 1) (\x -> x) : Integer`. The most important observe here is: If we can detect the implementation of an appliable binding, then inference is decidable. Thus, **Hindley-Milner type system** introduces **let binding** into the system, which gives a such form.
+We get `f : a -> a` from `\x -> x`, then `a = Integer` when apply `f` with `1`, hence `(\f -> f 1) (\x -> x) : Integer`. The most important observe here is: If we can detect the implementation of an appliable binding, then inference is decidable. Thus, *Hindley-Milner type system* introduces *let binding* into the system, which gives a such form.
 
 === Implementation
 
-The first part is about syntax `recur-infer` build type by traveling on the syntax tree, we give any unknown type a tag(free variable type) to keep who they're, such tag is encoding by a `procedure` for **GEN** and **INST** rule, and a `parameter` for **Free**. A binding must use **INST** rule to generate a clean new type instance, for example:
+The first part is about syntax `recur-infer` build type by traveling on the syntax tree, we give any unknown type a tag(free variable type) to keep who they're, such tag is encoding by a `procedure` for *GEN* and *INST* rule, and a `parameter` for *Free*. A binding must use *INST* rule to generate a clean new type instance, for example:
 
 ```haskell
 let id = \x -> x

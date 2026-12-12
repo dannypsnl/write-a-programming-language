@@ -25,7 +25,7 @@ print "hello, " user_input
 ```
 
 `user_input` was another function which get input from user, no matter how did it work, now we have trouble:
-We should **print** `hello, <function>` or `hello, Danny`(if user type in `Danny`)?
+We should *print* `hello, <function>` or `hello, Danny`(if user type in `Danny`)?
 
 In fact, compiler can not do the decision for you, whatever which behavior it picked would make functionality missing.
 Sometimes we are really want to print out the function value. So we introduce parenthesis in case:
@@ -319,7 +319,7 @@ pub fn lex<T: Into<String>>(file_name: T, source: T) -> Vec<Token> {
 
 A manual parser is powerful, but on the other hand it takes a lot of effort. Before you jump into writing a manual parser and never go back again, ensure that parser generator cannot handle your case.
 
-Write a manual parser didn't need many parsing background knowledge, surprising, but heavy repetitive work. Because simply porting **LL** syntax can handle about 90% job. For example, an assignment syntax `<type> <name> = <expr>;` can use the following parser:
+Write a manual parser didn't need many parsing background knowledge, surprising, but heavy repetitive work. Because simply porting *LL* syntax can handle about 90% job. For example, an assignment syntax `<type> <name> = <expr>;` can use the following parser:
 
 ```py
 typ = parse_type()
@@ -330,7 +330,7 @@ expect_symbol(';')
 return Assign(typ=typ, name=name, expr=expr)
 ```
 
-However, there has an annoying case: **expression parsing**. How this became the big problem for newbies? If we follow **LL** strict conversion from syntax as below:
+However, there has an annoying case: *expression parsing*. How this became the big problem for newbies? If we follow *LL* strict conversion from syntax as below:
 
 ```bnf
 expr ::=
@@ -349,7 +349,7 @@ def parse_expr():
     return BinaryExpression(left_expr, op, right_expr)
 ```
 
-This is **left recursive**, your parser would keep calling `parse_expr` and never end(or stack overflow, depend on which language you're using).
+This is *left recursive*, your parser would keep calling `parse_expr` and never end(or stack overflow, depend on which language you're using).
 
 Clever as you, might thought out how to fix this quickly:
 
@@ -379,7 +379,7 @@ def parse_expr():
         return left_expr
 ```
 
-It would work, until you have to handle **operator precedence**. For example, `*` would usually be applied before `+`. As clever as you, get the solution quickly again:
+It would work, until you have to handle *operator precedence*. For example, `*` would usually be applied before `+`. As clever as you, get the solution quickly again:
 
 ```bnf
 expr ::=

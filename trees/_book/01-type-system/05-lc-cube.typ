@@ -1,6 +1,6 @@
 Lambda Cube, as its name, was a cube. The vertex of cube was type system, each edge shows a change to type system as a direction, and take a type system as source to produce another type system as target.
 
-Its starts from **STLC**, we have three directions can pick.
+Its starts from *STLC*, we have three directions can pick.
 
 1. polymorphism: $lambda 2$
 
@@ -39,7 +39,7 @@ Its starts from **STLC**, we have three directions can pick.
 
 3. type operator: $lambda omega$(lambda omega)
 
-   This system provides **type depends on type**, for example: `(List A)`, `(Tree A)`.
+   This system provides *type depends on type*, for example: `(List A)`, `(Tree A)`.
 
 Combine them we can get
 
@@ -47,4 +47,4 @@ Combine them we can get
 2. $lambda Pi 2$
 3. $lambda Pi_omega$
 
-and all of them $lambda C$, the *calculus of construction* system, in following chapters **dependent type** usually just refer to this system rather than $lambda Pi$.
+and all of them $lambda C$, the *calculus of construction* system, in following chapters *dependent type* usually just refer to this system rather than $lambda Pi$.

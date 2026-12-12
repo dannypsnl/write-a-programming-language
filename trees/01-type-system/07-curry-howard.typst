@@ -2,4 +2,4 @@
 
 #show: kodama
 
-#page("infer-poly")
+#page("01-type-system/07-curry-howard")

@@ -24,7 +24,7 @@
 
 Both implemented by the same way:
 
-1. using encoding duplicate functions' name(ignore parametric polymorphism for now) and record these **instances**, for example:
+1. using encoding duplicate functions' name(ignore parametric polymorphism for now) and record these *instances*, for example:
    - Haskell get: `Countable.[a].count :: [a] -> Int`, `Countable.Human.count :: Human -> Int`
    - Java get: `count_List<T>`, `count_Human`
 2. search *instances* for function call, for example:
