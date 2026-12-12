@@ -1,0 +1,8 @@
+name = "infer-poly"
+defaultTargets = ["InferPoly", "Test"]
+
+[[lean_lib]]
+name = "InferPoly"
+
+[[lean_lib]]
+name = "Test"

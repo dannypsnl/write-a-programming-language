@@ -1,126 +1,83 @@
-The first part is about syntax `recur-infer` build type by traveling on the syntax tree, we give any unknown type a tag(free variable type) to keep who they're, such tag is encoding by a `procedure` for *GEN* and *INST* rule, and a `parameter` for *Free*. A binding must use *INST* rule to generate a clean new type instance, for example:
+#import "../../../_lib/source.typ": decl, arms, signature
 
-```haskell
-let id = \x -> x
-in (id 1, id "")
-```
+The difference comes from two rules:
 
-`id` must need to be instantiated before using, else we would see `error: cannot unify number and string` since `id` unify its free variable with `number` first, then unify with `string` but sharing a same instance.
+- *GEN*: after inferring `\x -> x` to have type `?0 -> ?0`, since `?0` does not appear in context, we can generalize it to `forall a. a -> a`.
+- *INST*: every time `id` is used, we instantiate `forall a. a -> a` with fresh type variables, so `id 1` gets `?1 -> ?1` and `id ""` gets `?2 -> ?2`, they won't affect each other.
 
-```lean
-def infer (ctx : Ctx) : Term -> M Typ
-```
+A lambda parameter never gets generalized, all uses of it share the same type variable, so `id 1` and `id ""` unify the same variable with `Integer` then `String`, and we get `cannot unify`.
 
-`M` is the assumed monad that complete all stateful changes we need, it usually is defined as abbreviation like below, but we will not dig into that.
+The complete code is a Lean project #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/infer-poly")[`infer-poly`], all code below is taken from it. First, types, type schemes, context and terms:
 
-```lean
-abbrev M := StateT ...
-```
+#decl("Typ", "Scheme", "Ctx", "Term")
 
-- Lambda rule is simple, since it's type must be a arrow type form, `parameter-type -> return-type`, but we didn't know the type of parameter, therefore, given a type variable `?0`. Then create a new environment to infer its body.
+`tyVar` is a type variable which will be solved by unification. A `Scheme` is a type with quantified variables `vars`, a monomorphic type is just a scheme with empty `vars`. The context maps names to schemes.
 
-  ```lean
-    | .lam x t => do
-      let synth_ty <- mkTyVar
-      let lam_ctx = extend ctx x synth_ty
-      return arrTy synth_ty (<- infer lam_ctx t)
-  ```
+#decl("M", "mkTyVar", "solution", "solve")
 
-- `let` rule, which seems like not need, is quite important. In Racket, a possible transformation is `let` to `lambda`, however, in HM system they are different as we say above. However, notice that we can make a trick: _bind the inferred type to abstraction's parameter if it's an immediate application_. Another way is introducing make polymorphism type can in the definition of parameter.
+`M` keeps solutions of all type variables, the solution of `tyVar x` is at index `x`, `none` means it is not solved yet. With these, we can write `infer`, rule by rule.
 
-  ```lean
-    | .let x t e => do
-      let let_ctx <- extend ctx x (infer ctx t)
-      infer let_ctx e
-  ```
+#signature("infer")
 
-- `list` are something like `[1 2 3]`, `pair` are cartesian product `(1, 2)`. To infer type of list, must considering the case that we have no element in it `[]`. When handling such case, we still need to give it a type, this is another place we would like to insert a type variable. Thus, the first step is create a type variable, then unify each given elements with the variable, return the list type of the variable in the end. Pair is much more simple, we infer sub-expression and build a product type as result.
+- Variable rule is *INST*: replace each quantified variable with a fresh type variable.
 
-  ```lean
-    | .pair a b => do
-      return prodTy (<- infer ctx a) (<- infer ctx b)
-    | .list xs => do
-      let synth_ty <- mkTyVar
-      for x in xs do
-        unify (<- infer ctx x) synth_ty
-      return listTy synth_ty
-  ```
+  #arms("infer", "var", "var")
 
-- Application rule unify the `f` type's domain with argument's type, if it didn't throw, then we get the codomain as result.
+  #decl("instantiate", "Typ.subst")
 
-  ```lean
-    | .app f arg => do
-      let ft <- infer ctx f
-      match ft with
-        | .arrTy dom cod =>
-          unify dom (infer ctx arg)
-          return cod
-        | _ => raise "not an appliable"
-  ```
+- Lambda rule: we don't know the type of parameter, so give it a fresh type variable `synthTy`, and bind it with empty `vars`, that's why a parameter is monomorphic. Then infer the body in the extended context.
+
+  #arms("infer", "lam", "lam")
+
+- `let` rule is *GEN*: infer `t`, generalize its type, then bind `x` to the scheme to infer `e`.
+
+  #arms("infer", "letIn", "letIn")
+
+  #decl("generalize", "Typ.freeVars")
+
+  We cannot generalize variables that appear in context: they belong to an outer binding and can still be solved by later unification, for example in `\y -> let z = y in z 1`, the type of `z` must stay the same type variable as `y`.
+
+- Application rule: the type of `f` is not always an arrow yet, for example in `\f -> f 1` it is just a type variable. Thus we create `synthTy` for the result, and unify the type of `f` with `argTy -> synthTy`.
+
+  #arms("infer", "app", "app")
+
+- `list` are something like `[1, 2, 3]`, `pair` are cartesian product `(1, 2)`. To infer type of list, must considering the case that we have no element in it `[]`. When handling such case, we still need to give it a type, this is another place we would like to insert a type variable. Thus, the first step is create a type variable, then unify each given elements with the variable, return the list type of the variable in the end. Pair is much more simple, we infer sub-expression and build a product type as result.
+
+  #arms("infer", "pair", "list")
 
 - Finally, we get some simple, builtin type(monolithic)
 
-  ```lean
-    | .str _ => return strTy
-    | .num _ => return numTy
-    | .char _ => return charTy
-    | .var x => return (lookup ctx x)
-  ```
+  #arms("infer", "str", "char")
 
-Above program separate and explain how the key part working. Then here was the key of all the stuff: `unify`.
+Then here was the key of all the stuff: `unify`.
 
-*unification* is all about binding variable with any order. Thus, `unify ?a int` and `unify int ?a` should produce same result and make `?a` be `int`
+*unification* is all about binding variable with any order. Thus, `unify ?a Integer` and `unify Integer ?a` should produce same result and make `?a` be `Integer`.
 
-We also believe `?a` cannot unify with `string` again since its `int` and `int` is not `string`, so below code must fail
+We also believe `?a` cannot unify with `String` again since it is `Integer`, and `Integer` is not `String`, so below code must fail
+
 ```lean
-unify ?a int
-unify ?a string
+unify ?a Integer
+unify ?a String
 ```
-However, unifying `?a` with `?b` is an option, it should have no different with `unify ?b int` and `unify ?b ?a`.
 
-The last thing we need to be careful was recursion, consider if we `unify ?a (list ?a)`, our process would run into trouble: `?a` is `list ?a`, but what's `list ?a`? We have to expand `?a` then get `list (list ?a)`, but then what's `?a`? Again and again... Thus, we must check `?a` didn't occur in the type which it's going to bind.
+However, unifying `?a` with `?b` is an option, it should have no different with `unify ?b Integer` and `unify ?b ?a`.
 
-Before we look into the code, we need a helper funciton `force`
-```lean
-def force : Typ -> M Typ
-  | .tyVar x => do
-    match <- solution x with
-      | .none => return .tyVar x
-      | .some ty => force ty
-  | t => return t
-```
-This function will help us using solution rather then complex meta to do unification if there has a solution.
+The last thing we need to be careful was recursion, consider if we `unify ?a (List ?a)`, our process would run into trouble: `?a` is `List ?a`, but what's `List ?a`? We have to expand `?a` then get `List (List ?a)`, but then what's `?a`? Again and again... Thus, we must check `?a` didn't occur in the type which it's going to bind.
+
+Before we look into the code, we need a helper function `force`, it follows solutions until reaching an unsolved type variable or a type which is not a variable, thus unification always works on the most known form of a type.
+
+#decl("force")
 
 Then the occurs check
-```lean
-def occurs (m : Meta) (t : Typ) : M Bool := do
-  match t with
-    | .tyVar x => return x == m
-    | .arrTy dom cod => do
-      occurs m dom <|> occurs m cod
-    | .prodTy a b => do
-      occurs m a <|> occurs m b
-    | .listTy a => do
-      occurs m a
-    | _ => return false
-```
+
+#decl("occurs")
 
 With all requirement is ready, we can write the `unify` function
-```lean
-def unify : Typ -> Typ -> M Bool
-  | ty, .tyVar x | .tyVar x, ty => do
-    if occurs x ty then
-      throw "occurs check failed"
-    else solve x ty
-  | .arrTy dom cod, .arrTy dom' cod' => do
-    unify dom dom'; unify cod cod'
-  | .prodTy a b, .prodTy a' b' => do
-    unify a a'; unify b b'
-  | .listTy a, .listTy a' => do
-    unify a a'
-  | .strTy, .strTy => return true
-  | .numTy, .numTy => return true
-  | .charTy, .charTy => return true
-  | .varTy x, .varTy y => return x == y
-  | _, _ => throw "cannot unify"
-```
+
+#decl("unify")
+
+To get a type with all solved variables replaced, `deepForce` forces every part of a type, and `typeOf` runs everything from an empty context.
+
+#decl("deepForce", "typeOf")
+
+`typeOf` agrees with what we said at the beginning, `let id = \x -> x in (id 1, id "")` gets `(Integer, String)`, while `(\id -> (id 1, id "")) (\x -> x)` gets `cannot unify Typ.numTy and Typ.strTy`. These cases are checked in the project's `Test.lean`.

@@ -13,6 +13,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Build and test Lean code
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: trees/_code/infer-poly
+
       - name: Setup Typst
         uses: typst-community/setup-typst@v5
         with:
