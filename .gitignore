@@ -1,3 +1,8 @@
 *.pdf
 .cache/
 publish/
+.lake/
+target/
+compiled/
+__pycache__/
+.precomp/

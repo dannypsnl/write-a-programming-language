@@ -7,7 +7,7 @@ The difference comes from two rules:
 
 A lambda parameter never gets generalized, all uses of it share the same type variable, so `id 1` and `id ""` unify the same variable with `Integer` then `String`, and we get `cannot unify`.
 
-The complete code is a Lean project #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/infer-poly")[`infer-poly`], all code below is taken from it. First, types, type schemes, context and terms:
+The complete code is a #link("https://lean-lang.org")[Lean] project #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/infer-poly")[`infer-poly`], all code below is taken from it. First, types, type schemes, context and terms:
 
 #decl("MonoType", "Scheme", "Context", "Term")
 

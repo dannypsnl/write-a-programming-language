@@ -1,27 +1,40 @@
-#let infer-poly-src = read("../_code/infer-poly/InferPoly.lean").split("\n")
+#let file-lines(path) = read("../_code/" + path).split("\n")
 
-#let decl-start(lines, name) = lines.position(l => l.match(regex("^(partial )?(def|inductive|structure|abbrev) " + name.replace(".", "\\.") + "(\\s|$)")) != none)
+#let listing(lines, lang) = raw(lines.join("\n").trim(at: end), lang: lang, block: true)
 
-#let decl-lines(lines, name) = {
-  let start = decl-start(lines, name)
+#let first-match(lines, pattern) = lines.position(l => l.match(regex(pattern)) != none)
+
+#let top-level-block(lines, pattern) = {
+  let start = first-match(lines, pattern)
   let rest = lines.slice(start + 1)
   let len = rest.position(l => l != "" and not l.starts-with(" "))
   lines.slice(start, start + 1 + if len == none { rest.len() } else { len })
 }
 
-#let lean(lines) = raw(lines.join("\n").trim(at: end), lang: "lean", block: true)
+#let snippet(path, lang, from: none, to: none) = {
+  let lines = file-lines(path)
+  let start = if from == none { 0 } else { first-match(lines, from) }
+  let stop = if to == none { lines.len() } else { start + first-match(lines.slice(start), to) + 1 }
+  listing(lines.slice(start, stop), lang)
+}
 
-#let decl(..names) = lean(names.pos().map(n => decl-lines(infer-poly-src, n).join("\n").trim(at: end)).intersperse(""))
+#let python-def(path, ..names) = listing(names.pos().map(n => top-level-block(file-lines(path), "^def " + n + "\\(").join("\n").trim(at: end)).intersperse(""), "py")
+
+#let infer-poly-src = file-lines("infer-poly/InferPoly.lean")
+
+#let lean-decl-lines(name) = top-level-block(infer-poly-src, "^(partial )?(def|inductive|structure|abbrev) " + name.replace(".", "\\.") + "(\\s|$)")
+
+#let decl(..names) = listing(names.pos().map(n => lean-decl-lines(n).join("\n").trim(at: end)).intersperse(""), "lean")
 
 #let arms(name, first, last) = {
-  let lines = decl-lines(infer-poly-src, name)
+  let lines = lean-decl-lines(name)
   let is-arm(l, ctor) = l.match(regex("^  \\| \\." + ctor + "(\\s|,)")) != none
   let start = lines.position(l => is-arm(l, first))
   let last-start = lines.position(l => is-arm(l, last))
   let after = lines.slice(last-start + 1).position(l => l.starts-with("  | "))
-  lean(lines.slice(start, if after == none { lines.len() } else { last-start + 1 + after }))
+  listing(lines.slice(start, if after == none { lines.len() } else { last-start + 1 + after }), "lean")
 }
 
-#let signature(name) = lean(decl-lines(infer-poly-src, name).slice(0, 1))
+#let signature(name) = listing(lean-decl-lines(name).slice(0, 1), "lean")
 
-#let notations() = lean(infer-poly-src.filter(l => l.match(regex("^(prefix|infix|infixl|infixr|notation)[:\\s]")) != none))
+#let notations() = listing(infer-poly-src.filter(l => l.match(regex("^(prefix|infix|infixl|infixr|notation)[:\\s]")) != none), "lean")

@@ -18,6 +18,17 @@ jobs:
         with:
           lake-package-directory: trees/_code/infer-poly
 
+      - name: Setup Raku
+        uses: Raku/setup-raku@v1
+
+      - name: Setup Racket
+        uses: Bogdanp/setup-racket@v1.16
+        with:
+          packages: megaparsack
+
+      - name: Test parser code
+        run: trees/_code/parser/test.sh
+
       - name: Setup Typst
         uses: typst-community/setup-typst@v5
         with:

@@ -1,0 +1,3 @@
+BinaryExpression[left=1, operator=+, right=2]
+BinaryExpression[left=12, operator=+, right=30]
+allow + operator only
