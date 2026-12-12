@@ -31,7 +31,14 @@
           ),
         ),
         (slug: "01-type-system/05-lc-cube", title: "Lambda Cube", body: include "01-type-system/05-lc-cube.typ"),
-        (slug: "01-type-system/06-dt", title: "Dependent Type", body: include "01-type-system/06-dt.typ"),
+        (
+          slug: "01-type-system/06-dt",
+          title: "Dependent Type",
+          body: include "01-type-system/06-dt/00-intro.typ",
+          children: (
+            (slug: "01-type-system/06-dt/01-termination", title: "Termination Check", body: include "01-type-system/06-dt/01-termination.typ"),
+          ),
+        ),
         (slug: "01-type-system/07-curry-howard", title: "Curry-Howard Correspondence", body: include "01-type-system/07-curry-howard.typ"),
       ),
     ),
@@ -52,6 +59,17 @@
             (slug: "02-appendix/01-parser/05-conclusion", title: "Conclusion", body: include "02-appendix/01-parser/05-conclusion.typ"),
           ),
         ),
+      ),
+    ),
+    (
+      slug: "03-further",
+      title: "Further Reading",
+      body: include "03-further/00-intro.typ",
+      children: (
+        (slug: "03-further/01-elaboration", title: "Elaboration", body: include "03-further/01-elaboration.typ"),
+        (slug: "03-further/02-effects", title: "Control and Effects", body: include "03-further/02-effects.typ"),
+        (slug: "03-further/03-compilation", title: "Intermediate Representation and Compilation", body: include "03-further/03-compilation.typ"),
+        (slug: "03-further/04-pattern-matching", title: "Pattern Matching", body: include "03-further/04-pattern-matching.typ"),
       ),
     ),
   ),

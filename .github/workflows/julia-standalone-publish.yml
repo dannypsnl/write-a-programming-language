@@ -29,6 +29,14 @@ jobs:
       - name: Test parser code
         run: trees/_code/parser/test.sh
 
+      - name: Setup Agda
+        run: gh release download v2.9.0 -R agda/agda -p 'Agda-v2.9.0-linux.tar.xz' -O - | sudo tar xJ -C /usr/local/bin agda
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Test termination code
+        run: trees/_code/termination/test.sh
+
       - name: Setup Typst
         uses: typst-community/setup-typst@v5
         with:

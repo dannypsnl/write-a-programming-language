@@ -1,0 +1,5 @@
+#import "/_lib/page.typ": *
+
+#show: kodama
+
+#page("01-type-system/06-dt/01-termination")

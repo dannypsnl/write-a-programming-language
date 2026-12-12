@@ -50,3 +50,11 @@
 }
 
 #let rust-item(path, ..patterns) = listing(patterns.pos().map(p => brace-item(file-lines(path), "^(pub )?" + p + "\\b").join("\n").trim(at: end)).intersperse(""), "rust")
+
+#let agda-block(lines, pattern) = {
+  let start = first-match(lines, pattern)
+  let len = lines.slice(start).position(l => l == "")
+  lines.slice(start, if len == none { lines.len() } else { start + len })
+}
+
+#let agda-def(path, ..names) = listing(names.pos().map(n => agda-block(file-lines(path), "^(data )?" + n.replace("+", "\\+") + " :").join("\n")).intersperse(""), "haskell")

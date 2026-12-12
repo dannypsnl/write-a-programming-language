@@ -6,3 +6,5 @@ target/
 compiled/
 __pycache__/
 .precomp/
+*.agdai
+_build/
