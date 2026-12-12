@@ -61,17 +61,6 @@
         ),
       ),
     ),
-    (
-      slug: "03-further",
-      title: "Further Reading",
-      body: include "03-further/00-intro.typ",
-      children: (
-        (slug: "03-further/01-elaboration", title: "Elaboration", body: include "03-further/01-elaboration.typ"),
-        (slug: "03-further/02-effects", title: "Control and Effects", body: include "03-further/02-effects.typ"),
-        (slug: "03-further/03-compilation", title: "Intermediate Representation and Compilation", body: include "03-further/03-compilation.typ"),
-        (slug: "03-further/04-pattern-matching", title: "Pattern Matching", body: include "03-further/04-pattern-matching.typ"),
-      ),
-    ),
   ),
 )
 
