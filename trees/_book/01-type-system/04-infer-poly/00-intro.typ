@@ -12,4 +12,4 @@ we know `1` has type `Integer`, but what's the result type of `f`? It can be `f 
 (\f -> f 1) (\x -> x)
 ```
 
-We get `f : a -> a` from `\x -> x`, then `a = Integer` when apply `f` with `1`, hence `(\f -> f 1) (\x -> x) : Integer`. The most important observe here is: If we can detect the implementation of an appliable binding, then inference is decidable. Thus, *Hindley-Milner type system* introduces *let binding* into the system, which gives a such form.
+We get `f : a -> a` from `\x -> x`, then `a = Integer` when apply `f` with `1`, hence `(\f -> f 1) (\x -> x) : Integer`. The most important observation here is: If we can detect the implementation of an appliable binding, then inference is decidable. Thus, *Hindley-Milner type system* introduces *let binding* into the system, which gives a such form.
