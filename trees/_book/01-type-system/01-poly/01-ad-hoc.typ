@@ -1,4 +1,4 @@
-*Ad-hoc* can be simply understandsing as overloading (though that's to simple but enough for now), in Haskell you have `class` (not `class` in C++/Java), in Java you have overload function, there has no different down to the core. This feature allows a function definition works with different type. Three concrete approaches(Haskell, Java, and implicit instance parameter style) looks different at first:
+*Ad-hoc* can be simply understandsing as overloading (though that's to simple but enough for now), in Haskell you have `class` (not `class` in C++/Java), in Java and C++ you have overloaded function, there has no different down to the core. This feature allows a function definition works with different type. Three concrete approaches(Haskell, Java, and implicit instance parameter style) looks different at first:
 
 - Haskell version
 
@@ -16,7 +16,7 @@
 - Java version
 
   ```java
-  int count(List<T> lst) { return lst.size(); }
+  <T> int count(List<T> lst) { return lst.size(); }
   int count(Human h) { return h.getAge(); }
   ```
 
@@ -50,3 +50,5 @@ All of them implemented by the same way:
      - global *instances* can be reduced to a minimum, which makes it a very handy design for effect control.
 
 How about dynamic typing? Dynamic typed language still implements ad-hoc since they simply accept all types, which means the previous two-steps method didn't need by them, but the cost is them would crash in runtime if no *instance*.
+
+Multimethods in some languages (e.g. CLOS in Common Lisp, Julia) also follow the same two steps: record each method under its generic function, then search by the types of all arguments, the difference is the search can happen in runtime with the actual types of arguments.
