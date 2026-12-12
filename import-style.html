@@ -13,4 +13,17 @@
     overflow-wrap: normal;
     hyphens: manual;
   }
+
+  html:root body a[href]:not([class]) {
+    color: #1a5fb4;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.15em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:root body a[href]:not([class]) {
+      color: #78aeed;
+    }
+  }
 </style>
