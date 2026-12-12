@@ -23,3 +23,5 @@
 }
 
 #let signature(name) = lean(decl-lines(infer-poly-src, name).slice(0, 1))
+
+#let notations() = lean(infer-poly-src.filter(l => l.match(regex("^(prefix|infix|infixl|infixr|notation)[:\\s]")) != none))

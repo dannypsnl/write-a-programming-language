@@ -1,127 +1,144 @@
-inductive Typ where
-  | tyVar : Nat → Typ
-  | strTy : Typ
-  | numTy : Typ
-  | charTy : Typ
-  | arrTy : Typ → Typ → Typ
-  | prodTy : Typ → Typ → Typ
-  | listTy : Typ → Typ
+inductive MonoType where
+  | variable : Nat → MonoType
+  | integer : MonoType
+  | string : MonoType
+  | character : MonoType
+  | arrow : MonoType → MonoType → MonoType
+  | product : MonoType → MonoType → MonoType
+  | list : MonoType → MonoType
   deriving Repr, BEq, Inhabited
 
-structure Scheme where
-  vars : List Nat
-  body : Typ
+prefix:max "?" => MonoType.variable
+infixr:25 " ⇒ " => MonoType.arrow
+infixr:35 " ⊗ " => MonoType.product
 
-abbrev Ctx := List (String × Scheme)
+def MonoType.render (atArrowLeft : Bool := false) : MonoType → String
+  | .variable x => s!"?{x}"
+  | .integer => "Integer"
+  | .string => "String"
+  | .character => "Char"
+  | .arrow a b =>
+    let s := s!"{a.render true} -> {b.render}"
+    if atArrowLeft then s!"({s})" else s
+  | .product a b => s!"({a.render}, {b.render})"
+  | .list a => s!"[{a.render}]"
+
+instance : ToString MonoType := ⟨(·.render)⟩
+
+structure Scheme where
+  variables : List Nat
+  body : MonoType
+
+abbrev Context := List (String × Scheme)
 
 inductive Term where
-  | var : String → Term
-  | lam : String → Term → Term
-  | app : Term → Term → Term
+  | variable : String → Term
+  | lambda : String → Term → Term
+  | application : Term → Term → Term
   | letIn : String → Term → Term → Term
   | pair : Term → Term → Term
   | list : List Term → Term
-  | str : String → Term
-  | num : Nat → Term
-  | char : Char → Term
+  | integer : Nat → Term
+  | string : String → Term
+  | character : Char → Term
 
-abbrev M := StateT (Array (Option Typ)) (Except String)
+abbrev ElabM := StateT (Array (Option MonoType)) (Except String)
 
-def mkTyVar : M Typ := do
+def freshVariable : ElabM MonoType := do
   let solutions ← get
   set (solutions.push none)
-  return .tyVar solutions.size
+  return .variable solutions.size
 
-def solution (x : Nat) : M (Option Typ) :=
+def solution (x : Nat) : ElabM (Option MonoType) :=
   return (← get)[x]?.join
 
-def solve (x : Nat) (ty : Typ) : M Unit :=
-  modify (·.set! x (some ty))
+def solve (x : Nat) (t : MonoType) : ElabM Unit :=
+  modify (·.set! x (some t))
 
-partial def force : Typ → M Typ
-  | .tyVar x => do
+partial def force : MonoType → ElabM MonoType
+  | .variable x => do
     match ← solution x with
-    | some ty => force ty
-    | none => return .tyVar x
-  | ty => return ty
+    | some t => force t
+    | none => return .variable x
+  | t => return t
 
-partial def occurs (x : Nat) (ty : Typ) : M Bool := do
-  match ← force ty with
-  | .tyVar y => return x == y
-  | .arrTy a b | .prodTy a b => return (← occurs x a) || (← occurs x b)
-  | .listTy a => occurs x a
+partial def occurs (x : Nat) (t : MonoType) : ElabM Bool := do
+  match ← force t with
+  | .variable y => return x == y
+  | .arrow a b | .product a b => return (← occurs x a) || (← occurs x b)
+  | .list a => occurs x a
   | _ => return false
 
-partial def unify (t u : Typ) : M Unit := do
+partial def unify (t u : MonoType) : ElabM Unit := do
   match ← force t, ← force u with
-  | .tyVar x, .tyVar y => unless x == y do solve x (.tyVar y)
-  | .tyVar x, ty | ty, .tyVar x =>
-    if ← occurs x ty then throw "occurs check failed" else solve x ty
-  | .arrTy a b, .arrTy a' b' | .prodTy a b, .prodTy a' b' =>
+  | .variable x, .variable y => unless x == y do solve x (.variable y)
+  | .variable x, t | t, .variable x =>
+    if ← occurs x t then throw "occurs check failed" else solve x t
+  | .arrow a b, .arrow a' b' | .product a b, .product a' b' =>
     unify a a'
     unify b b'
-  | .listTy a, .listTy a' => unify a a'
-  | .strTy, .strTy | .numTy, .numTy | .charTy, .charTy => return
-  | t, u => throw s!"cannot unify {repr t} and {repr u}"
+  | .list a, .list a' => unify a a'
+  | .integer, .integer | .string, .string | .character, .character => return
+  | t, u => throw s!"cannot unify {t} and {u}"
 
-partial def deepForce (ty : Typ) : M Typ := do
-  match ← force ty with
-  | .arrTy a b => return .arrTy (← deepForce a) (← deepForce b)
-  | .prodTy a b => return .prodTy (← deepForce a) (← deepForce b)
-  | .listTy a => return .listTy (← deepForce a)
-  | ty => return ty
+partial def forceAll (t : MonoType) : ElabM MonoType := do
+  match ← force t with
+  | .arrow a b => return .arrow (← forceAll a) (← forceAll b)
+  | .product a b => return .product (← forceAll a) (← forceAll b)
+  | .list a => return .list (← forceAll a)
+  | t => return t
 
-def Typ.freeVars : Typ → List Nat
-  | .tyVar x => [x]
-  | .arrTy a b | .prodTy a b => a.freeVars ++ b.freeVars
-  | .listTy a => a.freeVars
+def MonoType.freeVariables : MonoType → List Nat
+  | .variable x => [x]
+  | .arrow a b | .product a b => a.freeVariables ++ b.freeVariables
+  | .list a => a.freeVariables
   | _ => []
 
-def Typ.subst (σ : List (Nat × Typ)) : Typ → Typ
-  | .tyVar x => (σ.lookup x).getD (.tyVar x)
-  | .arrTy a b => .arrTy (a.subst σ) (b.subst σ)
-  | .prodTy a b => .prodTy (a.subst σ) (b.subst σ)
-  | .listTy a => .listTy (a.subst σ)
-  | ty => ty
+def MonoType.substitute (substitution : List (Nat × MonoType)) : MonoType → MonoType
+  | .variable x => (substitution.lookup x).getD (.variable x)
+  | .arrow a b => .arrow (a.substitute substitution) (b.substitute substitution)
+  | .product a b => .product (a.substitute substitution) (b.substitute substitution)
+  | .list a => .list (a.substitute substitution)
+  | t => t
 
-def generalize (ctx : Ctx) (ty : Typ) : M Scheme := do
-  let mut inCtx : List Nat := []
-  for (_, s) in ctx do
-    let fvs := (← deepForce s.body).freeVars
-    inCtx := inCtx ++ fvs.filter (!s.vars.contains ·)
-  let ty ← deepForce ty
-  return ⟨(ty.freeVars.filter (!inCtx.contains ·)).eraseDups, ty⟩
+def generalize (context : Context) (t : MonoType) : ElabM Scheme := do
+  let mut inContext : List Nat := []
+  for (_, scheme) in context do
+    let freeVariables := (← forceAll scheme.body).freeVariables
+    inContext := inContext ++ freeVariables.filter (!scheme.variables.contains ·)
+  let t ← forceAll t
+  return ⟨(t.freeVariables.filter (!inContext.contains ·)).eraseDups, t⟩
 
-def instantiate (s : Scheme) : M Typ := do
-  let σ ← s.vars.mapM fun x => do return (x, ← mkTyVar)
-  return s.body.subst σ
+def instantiate (scheme : Scheme) : ElabM MonoType := do
+  let substitution ← scheme.variables.mapM fun x => do return (x, ← freshVariable)
+  return scheme.body.substitute substitution
 
-partial def infer (ctx : Ctx) : Term → M Typ
-  | .var x => do
-    match ctx.lookup x with
-    | some s => instantiate s
+partial def infer (context : Context) : Term → ElabM MonoType
+  | .variable x => do
+    match context.lookup x with
+    | some scheme => instantiate scheme
     | none => throw s!"unbound variable {x}"
-  | .lam x t => do
-    let synthTy ← mkTyVar
-    return .arrTy synthTy (← infer ((x, ⟨[], synthTy⟩) :: ctx) t)
-  | .letIn x t e => do
-    let s ← generalize ctx (← infer ctx t)
-    infer ((x, s) :: ctx) e
-  | .app f arg => do
-    let fTy ← infer ctx f
-    let argTy ← infer ctx arg
-    let synthTy ← mkTyVar
-    unify fTy (.arrTy argTy synthTy)
-    return synthTy
-  | .pair a b => return .prodTy (← infer ctx a) (← infer ctx b)
-  | .list xs => do
-    let synthTy ← mkTyVar
-    for x in xs do
-      unify (← infer ctx x) synthTy
-    return .listTy synthTy
-  | .str _ => return .strTy
-  | .num _ => return .numTy
-  | .char _ => return .charTy
+  | .lambda x body => do
+    let parameterType ← freshVariable
+    return .arrow parameterType (← infer ((x, ⟨[], parameterType⟩) :: context) body)
+  | .letIn x bound body => do
+    let scheme ← generalize context (← infer context bound)
+    infer ((x, scheme) :: context) body
+  | .application function argument => do
+    let functionType ← infer context function
+    let argumentType ← infer context argument
+    let resultType ← freshVariable
+    unify functionType (.arrow argumentType resultType)
+    return resultType
+  | .pair a b => return .product (← infer context a) (← infer context b)
+  | .list elements => do
+    let elementType ← freshVariable
+    for element in elements do
+      unify (← infer context element) elementType
+    return .list elementType
+  | .integer _ => return .integer
+  | .string _ => return .string
+  | .character _ => return .character
 
-def typeOf (t : Term) : Except String Typ :=
-  (do deepForce (← infer [] t)).run' #[]
+def typeOf (term : Term) : Except String MonoType :=
+  (do forceAll (← infer [] term)).run' #[]

@@ -6,7 +6,7 @@ theme-lock = false
 themes = []
 
 [toc]
-placement = "left"
+placement = "right"
 sticky = true
 mobile-sticky = true
 max-width = "max-content"
