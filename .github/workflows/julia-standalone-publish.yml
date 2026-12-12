@@ -11,26 +11,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
-      - name: Typst
-        uses: lvignoli/typst-action@main
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v5
         with:
-          source_file: |
-            main.typ
+          typst-version: 0.15.1
+
+      - name: Build PDF
+        run: typst compile main.typ main.pdf
+
+      - name: Build HTML
+        run: |
+          mkdir -p _site
+          typst compile --features html --format html main.typ _site/index.html
 
       - name: Upload PDF file
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: PDF
-          path: "*.pdf"
+          path: main.pdf
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
 
       - name: Get current date
-        id: date
         run: echo "DATE=$(date +%Y-%m-%d-%H:%M)" >> $GITHUB_ENV
 
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         if: github.ref_type == 'tag'
         with:
           name: "${{ github.ref_name }} — ${{ env.DATE }}"
