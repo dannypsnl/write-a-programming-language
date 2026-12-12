@@ -28,10 +28,10 @@
             ['left (fold-left-associative e es)]
             ['right (fold-right-associative e es)]))))
 (define (table/p base/p levels)
-  (if (empty? levels)
-      base/p
-      (table/p (binary/p base/p (car (car levels)) (cdr (car levels)))
-               (cdr levels))))
+  (match levels
+    ['() base/p]
+    [(cons (cons associativity op-list) rest)
+     (table/p (binary/p base/p associativity op-list) rest)]))
 (define expr/p
   (table/p factor/p
            '((right #\^)
