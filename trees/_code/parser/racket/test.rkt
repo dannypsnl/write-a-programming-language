@@ -14,3 +14,6 @@
 (check-equal? (parse-all expr/p "2 ^ 3 ^ 2") '(#\^ 2 (#\^ 3 2)))
 (check-equal? (parse-all expr/p "1 + 2 * 3 ^ 2") '(#\+ 1 (#\* 2 (#\^ 3 2))))
 (check-exn exn:fail? (λ () (parse-all expr/p "1 2")))
+(check-equal? (parse-all expr/p "1") 1)
+(check-exn exn:fail? (λ () (parse-all (or/p (string/p "<=") (string/p "<")) "< 2")))
+(check-equal? (parse-all (do [op <- (or/p (try/p (string/p "<=")) (string/p "<"))] (char/p #\space) (string/p "2") (pure op)) "< 2") "<")

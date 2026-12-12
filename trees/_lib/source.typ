@@ -38,3 +38,15 @@
 #let signature(name) = listing(lean-decl-lines(name).slice(0, 1), "lean")
 
 #let notations() = listing(infer-poly-src.filter(l => l.match(regex("^(prefix|infix|infixl|infixr|notation)[:\\s]")) != none), "lean")
+
+#let racket-define(path, ..names) = listing(names.pos().map(n => top-level-block(file-lines(path), "^\\((define|struct) \\(?" + n + "([ )]|$)").join("\n").trim(at: end)).intersperse(""), "rkt")
+
+#let brace-item(lines, pattern) = {
+  let start = first-match(lines, pattern)
+  let begin = start
+  while begin > 0 and lines.at(begin - 1).starts-with("#[") { begin -= 1 }
+  let stop = if lines.at(start).ends-with(";") { start + 1 } else { start + first-match(lines.slice(start), "^}$") + 1 }
+  lines.slice(begin, stop)
+}
+
+#let rust-item(path, ..patterns) = listing(patterns.pos().map(p => brace-item(file-lines(path), "^(pub )?" + p + "\\b").join("\n").trim(at: end)).intersperse(""), "rust")
