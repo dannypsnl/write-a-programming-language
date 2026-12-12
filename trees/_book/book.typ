@@ -30,16 +30,16 @@
             (slug: "01-type-system/04-infer-poly/02-more", title: "More", body: include "01-type-system/04-infer-poly/02-more.typ"),
           ),
         ),
-        (slug: "01-type-system/05-lc-cube", title: "Lambda Cube", body: include "01-type-system/05-lc-cube.typ"),
         (
-          slug: "01-type-system/06-dt",
+          slug: "01-type-system/05-dt",
           title: "Dependent Type",
-          body: include "01-type-system/06-dt/00-intro.typ",
+          body: include "01-type-system/05-dt/00-intro.typ",
           children: (
-            (slug: "01-type-system/06-dt/01-termination", title: "Termination Check", body: include "01-type-system/06-dt/01-termination.typ"),
+            (slug: "01-type-system/05-dt/01-lc-cube", title: "Lambda Cube", body: include "01-type-system/05-dt/01-lc-cube.typ"),
+            (slug: "01-type-system/05-dt/02-termination", title: "Termination Check", body: include "01-type-system/05-dt/02-termination.typ"),
           ),
         ),
-        (slug: "01-type-system/07-curry-howard", title: "Curry-Howard Correspondence", body: include "01-type-system/07-curry-howard.typ"),
+        (slug: "01-type-system/06-curry-howard", title: "Curry-Howard Correspondence", body: include "01-type-system/06-curry-howard.typ"),
       ),
     ),
     (
