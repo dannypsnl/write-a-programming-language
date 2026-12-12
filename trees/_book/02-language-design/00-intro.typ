@@ -1,0 +1,1 @@
+The previous chapters are about what a language can express; this chapter is about how it feels to use. Users do not face typing rules every day, they face functions and names, and their design decides whether a language is easy to learn and easy to remember.

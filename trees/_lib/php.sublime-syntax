@@ -1,0 +1,19 @@
+%YAML 1.2
+---
+name: PHP
+file_extensions: [php]
+scope: source.php
+contexts:
+  main:
+    - match: '\$\w+'
+      scope: variable.other.php
+    - match: '\b(string|int|float|bool|array|mixed|callable|iterable|object|void|false|true|null)\b'
+      scope: storage.type.php
+    - match: '\b\d+\b'
+      scope: constant.numeric.php
+    - match: '\b\w+(?=\()'
+      scope: support.function.php
+    - match: '"[^"]*"'
+      scope: string.quoted.double.php
+    - match: '//.*$'
+      scope: comment.line.php

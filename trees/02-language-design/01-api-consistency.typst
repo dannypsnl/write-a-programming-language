@@ -1,0 +1,5 @@
+#import "/_lib/page.typ": *
+
+#show: kodama
+
+#page("02-language-design/01-api-consistency")

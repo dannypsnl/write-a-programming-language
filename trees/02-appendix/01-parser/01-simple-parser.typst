@@ -1,5 +1,0 @@
-#import "/_lib/page.typ": *
-
-#show: kodama
-
-#page("02-appendix/01-parser/01-simple-parser")

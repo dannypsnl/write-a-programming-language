@@ -46,20 +46,28 @@
       ),
     ),
     (
-      slug: "02-appendix",
+      slug: "02-language-design",
+      title: "Language Design",
+      body: include "02-language-design/00-intro.typ",
+      children: (
+        (slug: "02-language-design/01-api-consistency", title: "API Consistency", body: include "02-language-design/01-api-consistency.typ"),
+      ),
+    ),
+    (
+      slug: "0A-appendix",
       title: "Appendix",
       body: [],
       children: (
         (
-          slug: "02-appendix/01-parser",
+          slug: "0A-appendix/01-parser",
           title: "Appendix A: Parser",
-          body: include "02-appendix/01-parser/00-intro.typ",
+          body: include "0A-appendix/01-parser/00-intro.typ",
           children: (
-            (slug: "02-appendix/01-parser/01-simple-parser", title: "Simple parser and why we have next section", body: include "02-appendix/01-parser/01-simple-parser.typ"),
-            (slug: "02-appendix/01-parser/02-lexer", title: "Lexer", body: include "02-appendix/01-parser/02-lexer.typ"),
-            (slug: "02-appendix/01-parser/03-manual-parser", title: "Manual parser", body: include "02-appendix/01-parser/03-manual-parser.typ"),
-            (slug: "02-appendix/01-parser/04-combinator", title: "Combinator", body: include "02-appendix/01-parser/04-combinator.typ"),
-            (slug: "02-appendix/01-parser/05-conclusion", title: "Conclusion", body: include "02-appendix/01-parser/05-conclusion.typ"),
+            (slug: "0A-appendix/01-parser/01-simple-parser", title: "Simple parser and why we have next section", body: include "0A-appendix/01-parser/01-simple-parser.typ"),
+            (slug: "0A-appendix/01-parser/02-lexer", title: "Lexer", body: include "0A-appendix/01-parser/02-lexer.typ"),
+            (slug: "0A-appendix/01-parser/03-manual-parser", title: "Manual parser", body: include "0A-appendix/01-parser/03-manual-parser.typ"),
+            (slug: "0A-appendix/01-parser/04-combinator", title: "Combinator", body: include "0A-appendix/01-parser/04-combinator.typ"),
+            (slug: "0A-appendix/01-parser/05-conclusion", title: "Conclusion", body: include "0A-appendix/01-parser/05-conclusion.typ"),
           ),
         ),
       ),
