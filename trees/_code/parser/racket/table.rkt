@@ -24,9 +24,9 @@
                      lexeme/p
                      [e <- high-level/p]
                      (pure (list op e))))]
-    (pure (if (eq? associativity 'right)
-              (fold-right-associative e es)
-              (fold-left-associative e es)))))
+    (pure (match associativity
+            ['left (fold-left-associative e es)]
+            ['right (fold-right-associative e es)]))))
 (define (table/p base/p levels)
   (if (empty? levels)
       base/p
