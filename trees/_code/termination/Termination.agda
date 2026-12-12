@@ -1,6 +1,8 @@
 module Termination where
 
-data ℕ : Set where
+open import Agda.Primitive using () renaming (Set to Type)
+
+data ℕ : Type where
   zero : ℕ
   suc : ℕ → ℕ
 

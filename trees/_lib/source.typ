@@ -57,4 +57,4 @@
   lines.slice(start, if len == none { lines.len() } else { start + len })
 }
 
-#let agda-def(path, ..names) = listing(names.pos().map(n => agda-block(file-lines(path), "^(data )?" + n.replace("+", "\\+") + " :").join("\n")).intersperse(""), "haskell")
+#let agda-def(path, ..names) = listing(names.pos().map(n => agda-block(file-lines(path), "^(data )?" + n.replace("+", "\\+") + "( |$)").join("\n")).intersperse(""), "haskell")

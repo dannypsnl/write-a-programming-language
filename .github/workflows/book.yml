@@ -37,6 +37,9 @@ jobs:
       - name: Test termination code
         run: trees/_code/termination/test.sh
 
+      - name: Test dependent type code
+        run: trees/_code/dependent-type/test.sh
+
       - name: Setup Typst
         uses: typst-community/setup-typst@v5
         with:
