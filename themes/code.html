@@ -1,0 +1,27 @@
+<style>
+  :root body {
+    --background-color-pre: rgba(0, 0, 0, 0.07);
+    --background-color-code: rgba(0, 0, 0, 0.07);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root body {
+      --background-color-pre: rgba(255, 255, 255, 0.1);
+      --background-color-code: rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  pre,
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+
+  :not(pre) > code {
+    white-space: nowrap;
+    hyphens: manual;
+  }
+
+  #theme-options:not(:has(theme-option)) {
+    display: none;
+  }
+</style>
