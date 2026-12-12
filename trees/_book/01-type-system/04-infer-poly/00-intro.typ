@@ -1,4 +1,6 @@
-You already learn type inference concept, but the `infer` in previous section only handles literals. Once functions come in, especially polymorphic functions, can we still avoid most type annotations and get benefit from the type system? For full *polymorphic lambda calculus (also known as System F)*, the answer is no: type inference of System F is undecidable (J. B. Wells, 1994). For example
+#import "../../../_lib/mention.typ": mention
+
+You already learn type inference concept, but the `infer` in #mention("01-type-system/03-inference") only handles literals. Once functions come in, especially polymorphic functions, can we still avoid most type annotations and get benefit from the type system? For full *polymorphic lambda calculus (also known as System F)*, the answer is no: type inference of System F is undecidable (J. B. Wells, 1994). For example
 
 ```haskell
 \f -> (f 1, f "")

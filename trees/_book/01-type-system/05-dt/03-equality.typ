@@ -1,4 +1,5 @@
 #import "../../../_lib/source.typ": agda-def
+#import "../../../_lib/mention.typ": mention
 
 #import "../../../_lib/kodama.typ": auto-frame
 
@@ -21,7 +22,7 @@
 
 Equality is the core of type theory, and it appears at two levels.
 
-The first level is judgment: the elaborator has to know how to decide two types are equal. `a` at the beginning of this chapter is accepted, because the elaborator decides `A-or-B true ℕ Bool ≟ ℕ`. This decision is called *conversion check*. The elaborator has a set of definitional equality rules:
+The first level is judgment: the elaborator has to know how to decide two types are equal. `a` in #mention("01-type-system/05-dt") is accepted, because the elaborator decides `A-or-B true ℕ Bool ≟ ℕ`. This decision is called *conversion check*. The elaborator has a set of definitional equality rules:
 
 - #sym.beta: apply a function
 - #sym.delta: unfold a definition

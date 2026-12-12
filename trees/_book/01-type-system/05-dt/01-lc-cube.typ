@@ -1,4 +1,5 @@
 #import "../../../_lib/source.typ": agda-def
+#import "../../../_lib/mention.typ": mention
 #import "../../../_lib/kodama.typ": auto-figure, auto-frame
 
 #let cube = {
@@ -93,7 +94,7 @@ We have three directions can pick.
 
     $A : *$ says $A$ is a type, this rule says: If a context with `x` has type `A` can shows `B` is a type, then $Pi_(x : A) B_x$ is a type in that context.
 
-    $B_x$ is standing for $x$ can occur in $B$. For example, the type of `head` at the beginning of this chapter mentions the term `n`.
+    $B_x$ is standing for $x$ can occur in $B$. For example, the type of `head` in #mention("01-type-system/05-dt") mentions the term `n`.
 
     #agda-def("dependent-type/DependentType.agda", "head")
 

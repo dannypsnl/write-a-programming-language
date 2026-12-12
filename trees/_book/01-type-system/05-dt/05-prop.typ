@@ -1,7 +1,7 @@
 #import "../../../_lib/source.typ": lean-block
 #import "../../../_lib/mention.typ": mention
 
-`Id = (A : Type) → A → A` of the previous section is in `Type₁`: it quantifies over `Type`, so it has to go one level higher. Write a proposition of the same shape in Lean:
+`Id = (A : Type) → A → A` of #mention("01-type-system/05-dt/04-universe") is in `Type₁`: it quantifies over `Type`, so it has to go one level higher. Write a proposition of the same shape in Lean:
 
 #lean-block("prop/Prop.lean", "#check")
 
@@ -9,7 +9,7 @@ Lean answers `Prop` for the first and `Type 1` for the second. A proposition qua
 
 #lean-block("prop/Prop.lean", "theorem idProp", "example : idProp")
 
-A definition is *impredicative* if what it quantifies over includes itself; it is *predicative* if it only quantifies over things already below it. The universe hierarchy of the previous section is predicative; Lean's `Prop` is impredicative.
+A definition is *impredicative* if what it quantifies over includes itself; it is *predicative* if it only quantifies over things already below it. The universe hierarchy from #mention("01-type-system/05-dt/04-universe") is predicative; Lean's `Prop` is impredicative.
 
 This is not new. λ2 (System F) of the Lambda Cube is impredicative: `∀ α. α → α` quantifies over all types, including itself. The calculus of constructions of #link("https://doi.org/10.1016/0890-5401(88)90005-3")[Coquand and Huet (1988)] puts it into dependent type, and proves strong normalization: all computations terminate. Consistency follows: a closed proof of the empty type `∀ A. A` would normalize to a normal form, but `∀ A. A` has no closed normal term.
 

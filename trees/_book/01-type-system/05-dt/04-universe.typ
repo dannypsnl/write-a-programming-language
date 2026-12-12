@@ -1,6 +1,7 @@
 #import "../../../_lib/source.typ": agda-def
+#import "../../../_lib/mention.typ": mention
 
-We have been writing `Type` the whole chapter. What is the type of `Type` itself? Try the `List` from the beginning of this chapter:
+We have been writing `Type` the whole chapter. What is the type of `Type` itself? Try the `List` from #mention("01-type-system/05-dt"):
 
 #agda-def("dependent-type/rejected/UnequalTypes/ListOfTypes.agda", "types")
 
@@ -43,7 +44,7 @@ Agda's `Type` is in Russell style, so below we keep reading `A : Type` as "`A` i
 
 #agda-def("dependent-type/Universe.agda", "Id")
 
-`Id` quantifies over `A : Type`, and `Type` is in `Type₁`, so `Id` is in `Type₁` too. This is also why `_≐_` of the previous section is in `Type₁`: it quantifies over `P : A → Type`.
+`Id` quantifies over `A : Type`, and `Type` is in `Type₁`, so `Id` is in `Type₁` too. This is also why `_≐_` of #mention("01-type-system/05-dt/03-equality") is in `Type₁`: it quantifies over `P : A → Type`.
 
 Levels bring a new trouble: a `List` of `ℕ` and a `List` of `Type` have to be written separately, once for every level. The solution is to make the level a parameter, called *universe polymorphism*:
 

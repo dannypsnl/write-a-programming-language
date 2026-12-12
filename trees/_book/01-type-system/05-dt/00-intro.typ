@@ -1,4 +1,5 @@
 #import "../../../_lib/source.typ": agda-def
+#import "../../../_lib/mention.typ": mention
 
 So far, types and terms live in separate worlds: a term has a type, but a type never mentions a term. Dependent type breaks the wall. The examples below are #link("https://agda.readthedocs.io")[Agda], you can find them in #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/dependent-type")[`trees/_code/dependent-type`]. Consider a vector that records its length in its type.
 
@@ -32,4 +33,4 @@ Until we found something like the following.
 - `endless zero` computes to `Bool`
 - However, `endless (suc n)` computes to `endless (suc n)`, then again, forever!
 
-If the type checker asks what `endless (suc zero)` is, it never gets an answer, the checking itself never stops. Agda rejects `endless` with "Termination checking failed". Thus, we need termination check, it is the topic of a later section. Before that, Lambda Cube is one way to place dependent type among type systems. The classification is a bit dated, languages like Agda have universe hierarchy, different notions of equality and more that the cube never mentions, but it is still a fine map to start with.
+If the type checker asks what `endless (suc zero)` is, it never gets an answer, the checking itself never stops. Agda rejects `endless` with "Termination checking failed". Thus, we need termination check, it is the topic of #mention("01-type-system/05-dt/02-termination"). Before that, Lambda Cube is one way to place dependent type among type systems. The classification is a bit dated, languages like Agda have universe hierarchy, different notions of equality and more that the cube never mentions, but it is still a fine map to start with.
