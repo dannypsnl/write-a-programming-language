@@ -1,21 +1,3 @@
-You already learn type inference concept, but if you keep going, you will find the code in chapter 2 cannot handle many important case. With polymorphism, our type getting more horrible now. Can we avoid most type mark and still get benefit from the type system? The answer is no for *polymorphic lambda calculus(also known as system F)*, for example, the following code cannot have fixed result
-
-```haskell
-\f -> f 1
-```
-
-Let's see how it goes to 
-
-we know `1` has type `Integer`, but what's the result type of `f`? It can be `f : Integer -> ?`, but if we cannot ensure `?` is what, we are not able to unify `?` with any type. Thus, the inference on *system F* is not decidable. However, the following code is type checked
-
-```haskell
-(\f -> f 1) (\x -> x)
-```
-
-We get `f : a -> a` from `\x -> x`, then `a = Integer` when apply `f` with `1`, hence `(\f -> f 1) (\x -> x) : Integer`. The most important observe here is: If we can detect the implementation of an appliable binding, then inference is decidable. Thus, *Hindley-Milner type system* introduces *let binding* into the system, which gives a such form.
-
-=== Implementation
-
 The first part is about syntax `recur-infer` build type by traveling on the syntax tree, we give any unknown type a tag(free variable type) to keep who they're, such tag is encoding by a `procedure` for *GEN* and *INST* rule, and a `parameter` for *Free*. A binding must use *INST* rule to generate a clean new type instance, for example:
 
 ```haskell
@@ -142,7 +124,3 @@ def unify : Typ -> Typ -> M Bool
   | .varTy x, .varTy y => return x == y
   | _, _ => throw "cannot unify"
 ```
-
-=== More
-
-Though I said rebound is unacceptable, in fact we can make several variants of type systems on this, by introducing one of *union type*, *higher rank type*, *row polymorphism*, we can get lots of fun. *Hindley-Milner type system* is not a good system in practice what we already know, even *Haskell* best practice would tell you at least give the top level binding a type annotation. However, the core of *Hindley-Milner type system*, unification was really important in the more advanced type system like *Dependent type* since we need to deal with a lots of duplicate annotation in these variants.

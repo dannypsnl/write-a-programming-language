@@ -1,0 +1,5 @@
+#import "/_lib/page.typ": *
+
+#show: kodama
+
+#page("01-type-system/01-poly/02-parametric")
