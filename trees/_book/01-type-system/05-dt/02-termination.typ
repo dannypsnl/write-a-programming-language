@@ -1,6 +1,6 @@
 #import "../../../_lib/source.typ": agda-def
 
-The examples below are #link("https://agda.readthedocs.io")[Agda], you can find them in #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/termination")[`trees/_code/termination`]. The simplest solution was ensuring program could be converted to eliminator, the only weak point was this approach couldn't solve more complicated case but only primitive pattern(only expand one level for all constructors of an inductive type). For example
+Agda rejects `endless` at the beginning of this chapter, but how does a checker know which recursion stops? The examples below are #link("https://agda.readthedocs.io")[Agda], you can find them in #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/termination")[`trees/_code/termination`]. The simplest solution was ensuring program could be converted to eliminator, the only weak point was this approach couldn't solve more complicated case but only primitive pattern(only expand one level for all constructors of an inductive type). For example
 
 #agda-def("termination/Termination.agda", "_+_")
 

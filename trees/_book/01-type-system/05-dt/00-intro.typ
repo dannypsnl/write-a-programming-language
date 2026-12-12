@@ -1,38 +1,35 @@
-Lambda Cube demonstrate an interesting picture about type theory world, but it just a start, *Calculus of Construction* needs to consider reality to work. We can imagine a function like the following.
+#import "../../../_lib/source.typ": agda-def
 
-```rkt
-(define (A-or-B [b : Bool] [A B : Type]) : Type
-  (match b
-    [true => A]
-    [false => B]))
-```
+So far, types and terms live in separate worlds: a term has a type, but a type never mentions a term. Dependent type breaks the wall. The examples below are #link("https://agda.readthedocs.io")[Agda], you can find them in #link("https://github.com/dannypsnl/write-a-programming-language/tree/develop/trees/_code/dependent-type")[`trees/_code/dependent-type`]. Consider a vector that records its length in its type.
+
+#agda-def("dependent-type/DependentType.agda", "Vec")
+
+`Vec A n` is a list of `A` with exactly `n` elements. `n : ℕ` is a term, but it occurs in a type. With it, `head` can ask for a non-empty vector.
+
+#agda-def("dependent-type/DependentType.agda", "head")
+
+There is no clause for `[]`, and Agda accepts that: `[]` has type `Vec A zero`, and `zero` is never `suc n`. `head []` is not a runtime error anymore, it is a type error.
+
+Once types can mention terms, types can also be computed by functions.
+
+#agda-def("dependent-type/DependentType.agda", "A-or-B")
 
 Obviously,
 
-- `(A-or-B true Nat Bool)` produces `Nat`
-- `(A-or-B false Nat Bool)` produces `Bool`
+- `A-or-B true ℕ Bool` computes to `ℕ`
+- `A-or-B false ℕ Bool` computes to `Bool`
 
-Thus, we can have definition
+Thus, we can have definitions
 
-```rkt
-(define a : (A-or-B true Nat Bool)
-  1)
-```
+#agda-def("dependent-type/DependentType.agda", "a", "b")
 
-which very make sense.
+which very make sense. To check `a`, the type checker must evaluate `A-or-B true ℕ Bool` to `ℕ` first, then check `suc zero : ℕ`. Type checking now runs programs.
 
-Until we found something the following.
+Until we found something like the following.
 
-```rkt
-(define (endless [n : Nat]) : Type
-  (match n
-    [zero => Bool]
-    [(suc ,n) => (endless (suc n))]))
-```
+#agda-def("dependent-type/rejected/Endless.agda", "endless")
 
-- `(endless zero)` produces `Bool`
-- However, `(endless (suc n))` for any `n : Nat` produces nothing!
+- `endless zero` computes to `Bool`
+- However, `endless (suc n)` computes to `endless (suc n)`, then again, forever!
 
-The computation even won't get stop! Then our type checking just a joke since halting problem is undecidable.
-
-Thus, we need termination check.
+If the type checker asks what `endless (suc zero)` is, it never gets an answer, the checking itself never stops. Agda rejects `endless` with "Termination checking failed". Thus, we need termination check, it is the topic of the last section. Before that, Lambda Cube is one way to place dependent type among type systems. The classification is a bit dated, languages like Agda have universe hierarchy, inductive types and more that the cube never mentions, but it is still a fine map to start with.
