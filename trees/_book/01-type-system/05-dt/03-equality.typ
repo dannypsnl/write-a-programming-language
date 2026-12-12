@@ -21,9 +21,11 @@ The second level is type. With $Pi$ and a universe, we can write Leibniz equalit
 
 With `x ≐ y` we can turn `P x` into `P y`, but it lacks a full induction principle. Leibniz equality is the Church encoding of the identity type #link("https://doi.org/10.1017/S0956796820000155")[(Abel et al. 2020)], and System F style encodings lack $eta$, hence have no dependent eliminator #link("https://arxiv.org/abs/1802.02820")[(Awodey et al. 2018)]. Fixing it takes extra conditions: Abel et al. show Leibniz equality is isomorphic to the identity type under parametricity and function extensionality.
 
-Defining it with `data` avoids the problem. The eliminator and induction principle are generated from the definition mechanically, and pattern matching works directly.
+So how do we get the full induction principle? The easiest way is to be lazy: the elaborator already implements inductive families, the eliminator, induction principle and pattern matching are generated from a `data` declaration mechanically, so equality just reuses them.
 
 #agda-def("dependent-type/Equality.agda", "_≡_")
+
+This is not the only way. Martin-Löf presented the identity type as primitive rules: formation, `refl` and the eliminator J. The path type of cubical type theory and the equality of #link("https://doi.org/10.1145/1292597.1292608")[observational type theory] are also implemented by the elaborator itself.
 
 The two levels meet at `refl`. The following is accepted
 
@@ -39,9 +41,9 @@ What if we ask `n + zero ≡ n`? `right n = refl` gets rejected: `n` is a variab
 
 *Extensional* type theory adds the reflection rule: given a proof `p : a ≡ b`, `a` and `b` are definitionally equal. This breaks "compute then compare" from the first level. Assume `h : ℕ ≡ (ℕ → ℕ)` in context, just a variable, nobody has to prove it. Reflection makes `ℕ` and `ℕ → ℕ` definitionally equal, so `ω = λ (x : ℕ) → x x` is accepted, and so is `ω ω : ℕ`. To compute `ω ω` to weak head normal form, conversion never stops. More generally, whether any Turing machine halts can be encoded as an equality in extensional type theory, so its type checking is undecidable.
 
-Agda and Rocq are intensional, NuPRL is extensional. Lean is a different case: it has no reflection rule, but function extensionality is provable from the quotient axiom `Quot.sound`; besides, since `Prop` has definitional proof irrelevance, Lean's definitional equality is undecidable in theory.
+Agda and Rocq are intensional, NuPRL is extensional. Lean is a different case: it has no reflection rule, but function extensionality is provable from the quotient axiom `Quot.sound`; besides, Lean's definitional equality is undecidable in theory.
 
-Function extensionality says two functions are equal if they are equal on every input. In Agda, `(λ n → n + zero) ≡ (λ n → n)` cannot be proved, but cannot be refuted either: it holds in some models of type theory, and fails in others. Like CH to ZFC, function extensionality is independent of intensional equality, so we can add it as an axiom without contradiction.
+Function extensionality says two functions are equal if they are equal on every input. In intensional type theory, `(λ n → n + zero) ≡ (λ n → n)` cannot be proved, but cannot be refuted either: it holds in some models of type theory, and fails in others. Like CH to ZFC, function extensionality is independent of intensional equality, so we can add it as an axiom without contradiction.
 
 #agda-def("dependent-type/Equality.agda", "postulate")
 
