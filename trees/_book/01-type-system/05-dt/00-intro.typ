@@ -27,9 +27,9 @@ which very make sense. To check `a`, the type checker must evaluate `A-or-B true
 
 Until we found something like the following.
 
-#agda-def("dependent-type/rejected/Endless.agda", "endless")
+#agda-def("dependent-type/rejected/TerminationIssue/Endless.agda", "endless")
 
 - `endless zero` computes to `Bool`
 - However, `endless (suc n)` computes to `endless (suc n)`, then again, forever!
 
-If the type checker asks what `endless (suc zero)` is, it never gets an answer, the checking itself never stops. Agda rejects `endless` with "Termination checking failed". Thus, we need termination check, it is the topic of the last section. Before that, Lambda Cube is one way to place dependent type among type systems. The classification is a bit dated, languages like Agda have universe hierarchy, inductive types and more that the cube never mentions, but it is still a fine map to start with.
+If the type checker asks what `endless (suc zero)` is, it never gets an answer, the checking itself never stops. Agda rejects `endless` with "Termination checking failed". Thus, we need termination check, it is the topic of a later section. Before that, Lambda Cube is one way to place dependent type among type systems. The classification is a bit dated, languages like Agda have universe hierarchy, different notions of equality and more that the cube never mentions, but it is still a fine map to start with.

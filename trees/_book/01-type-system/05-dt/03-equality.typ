@@ -1,0 +1,48 @@
+#import "../../../_lib/source.typ": agda-def
+
+Equality is the core of type theory, and it appears at two levels.
+
+The first level is judgment: the elaborator has to know how to decide two types are equal. `a : A-or-B true ℕ Bool` at the beginning of this chapter is accepted, because the elaborator decides `A-or-B true ℕ Bool` equals `ℕ`. This decision is called *conversion check*. The elaborator has a set of definitional equality rules:
+
+- $beta$: apply a function
+- $delta$: unfold a definition
+- $iota$: pick the clause of a pattern matching
+- $eta$: e.g. `f` equals `λ x → f x`
+
+To compare two terms, it computes both sides to weak head normal form with these rules, compares the heads, then breaks them apart structurally and compares the parts. In our example, $delta$ unfolds `A-or-B`, $iota$ picks the `true` clause, we get `ℕ`, the heads match. Here computing is exactly deciding equality, the result is called *definitional equality*.
+
+The two sides are not always known. `head` has type `{A : Type} {n : ℕ} → Vec A (suc n) → A`, where `A` and `n` are implicit. For `head (true ∷ [])`, the elaborator does not know them yet, so it inserts two metavariables: `head {?A} {?n} (true ∷ [])`. Then it compares `Vec ?A (suc ?n)` with `Vec Bool (suc zero)`. When the structural comparison meets an unsolved metavariable, it does not fail but records a solution: `?A := Bool`, `?n := zero`. Before recording `?α := t`, it has to do *occurs check*: `?α` cannot occur in `t`, otherwise a solution like `?α := List ?α` is an infinite term. Conversion with metavariables and recorded solutions is *unification*.
+
+The second level is type. With $Pi$ and a universe, we can write Leibniz equality: `x` equals `y` if `y` has every property of `x`.
+
+#agda-def("dependent-type/Equality.agda", "_≐_", "refl≐")
+
+(`Type₁` is the universe one level above `Type`.)
+
+With `x ≐ y` we can turn `P x` into `P y`, but it lacks a full induction principle. Leibniz equality is the Church encoding of the identity type #link("https://doi.org/10.1017/S0956796820000155")[(Abel et al. 2020)], and System F style encodings lack $eta$, hence have no dependent eliminator #link("https://arxiv.org/abs/1802.02820")[(Awodey et al. 2018)]. Fixing it takes extra conditions: Abel et al. show Leibniz equality is isomorphic to the identity type under parametricity and function extensionality.
+
+Defining it with `data` avoids the problem. The eliminator and induction principle are generated from the definition mechanically, and pattern matching works directly.
+
+#agda-def("dependent-type/Equality.agda", "_≡_")
+
+The two levels meet at `refl`. The following is accepted
+
+#agda-def("dependent-type/Equality.agda", "left")
+
+since `_+_` recurs on its first argument, conversion uses $iota$ to compute `zero + n` to `n`.
+
+What if we ask `n + zero ≡ n`? `right n = refl` gets rejected: `n` is a variable, $iota$ cannot pick a clause, `n + zero` is stuck. We have to prove it by induction.
+
+#agda-def("dependent-type/Equality.agda", "right")
+
+`n + zero ≡ n` is a type, a proof is a program, this is *propositional equality*. A type theory is *intensional* if it keeps the two apart, the checker only uses definitional equality it can compute.
+
+*Extensional* type theory adds the reflection rule: given a proof `p : a ≡ b`, `a` and `b` are definitionally equal. This breaks "compute then compare" from the first level. Assume `h : ℕ ≡ (ℕ → ℕ)` in context, just a variable, nobody has to prove it. Reflection makes `ℕ` and `ℕ → ℕ` definitionally equal, so `ω = λ (x : ℕ) → x x` is accepted, and so is `ω ω : ℕ`. To compute `ω ω` to weak head normal form, conversion never stops. More generally, whether any Turing machine halts can be encoded as an equality in extensional type theory, so its type checking is undecidable.
+
+Agda and Rocq are intensional, NuPRL is extensional. Lean is a different case: it has no reflection rule, but function extensionality is provable from the quotient axiom `Quot.sound`; besides, since `Prop` has definitional proof irrelevance, Lean's definitional equality is undecidable in theory.
+
+Function extensionality says two functions are equal if they are equal on every input. In Agda, `(λ n → n + zero) ≡ (λ n → n)` cannot be proved, but cannot be refuted either: it holds in some models of type theory, and fails in others. Like CH to ZFC, function extensionality is independent of intensional equality, so we can add it as an axiom without contradiction.
+
+#agda-def("dependent-type/Equality.agda", "postulate")
+
+A postulate does not compute, a term using it gets stuck forever. Cubical Agda takes a different equality, where function extensionality is a theorem.
