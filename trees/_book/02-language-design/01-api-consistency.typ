@@ -23,13 +23,13 @@ Argument order is not purely a matter of taste, the way a language composes func
 
 `List.map (fun x -> x + 1)` itself is a function waiting for a list. #link("https://ocaml.org/manual/latest/api/Stdlib.html")[OCaml's `|>`] is just reversed application: `x |> f` is `f x`. It needs no special rule to connect functions taking data last.
 
-Elixir functions are not curried, so #link("https://hexdocs.pm/elixir/Kernel.html")[its `|>`] puts the left value into the first argument of the call on the right, and its standard library puts the data first:
+Elixir functions are not curried, so #link("https://hexdocs.pm/elixir/Kernel.html#%7C%3E/2")[its `|>`] puts the left value into the first argument of the call on the right, and its standard library puts the data first:
 
 ```elixir
 [1, [2], 3] |> List.flatten() |> Enum.map(fn x -> x * 2 end)
 ```
 
-#link("https://rescript-lang.org/docs/manual/latest/pipe")[ReScript] has both: `->` pipes into the first argument, `|>` into the last. It calls JavaScript libraries directly, which mostly take data first, so ReScript recommends `->`.
+#link("https://rescript-lang.org/docs/manual/pipe")[ReScript] has both: `->` pipes into the first argument, `|>` into the last. It calls JavaScript libraries directly, which mostly take data first, so ReScript recommends `->`.
 
 So the pipe operator is a design choice too, it has to be decided together with argument order. What goes wrong is mixing both in one language: whichever side the pipe picks, it only fits half of the functions, the other half needs a lambda wrapper.
 
