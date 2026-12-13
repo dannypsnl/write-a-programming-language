@@ -35,11 +35,12 @@ So the pipe operator is a design choice too, it has to be decided together with 
 
 === Names that encode meaning
 
-#link("https://people.csail.mit.edu/jaffer/r5rs/Naming-conventions.html")[Scheme's convention]: a procedure returning a boolean ends with `?`, a procedure mutating existing data ends with `!`.
+#link("https://people.csail.mit.edu/jaffer/r5rs/Naming-conventions.html")[Scheme's convention]: a procedure returning a boolean ends with `?`, a procedure mutating existing data ends with `!`, a procedure take an object of one type and return an analogous object of another type puts `->` in the middle!
 
 ```scm
 (null? xs)
 (set-car! pair 1)
+(list->vector xs)
 ```
 
 Ruby's `!` means the same. #link("https://docs.ruby-lang.org/en/master/syntax/methods_rdoc.html")[Its documentation] says a core library method ending with `!` modifies its receiver, and almost always has a non-modifying counterpart of the same name: `xs.sort` returns a new array, `xs.sort!` sorts in place.
