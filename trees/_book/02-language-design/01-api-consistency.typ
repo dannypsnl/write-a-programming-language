@@ -29,7 +29,7 @@ Elixir functions are not curried, so #link("https://hexdocs.pm/elixir/Kernel.htm
 [1, [2], 3] |> List.flatten() |> Enum.map(fn x -> x * 2 end)
 ```
 
-#link("https://rescript-lang.org/docs/manual/pipe")[ReScript] has both: `->` pipes into the first argument, `|>` into the last. It calls JavaScript libraries directly, which mostly take data first, so ReScript recommends `->`.
+#link("https://rescript-lang.org/docs/manual/pipe")[ReScript] had both: `->` pipes into the first argument, `|>` into the last (Deprecated). It calls JavaScript libraries directly, which mostly take data first, so ReScript recommends `->`.
 
 So the pipe operator is a design choice too, it has to be decided together with argument order. What goes wrong is mixing both in one language: whichever side the pipe picks, it only fits half of the functions, the other half needs a lambda wrapper.
 
